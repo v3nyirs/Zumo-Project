@@ -1,0 +1,279 @@
+/*
+    ------ TO DO -------
+
+    1. Differ between right and left spirals so it isnt repetitive  ===== Lowk Done
+    2. Add Acelometer for seeing if not in Stalemate
+    3, ReCalibrate everything 
+    4. idfk i guess make it better
+    5. make it wiggle so not in straight line
+    6. Maybe more infrared range so not 0 - 6 but 0 - 10?   ===== I think done??
+    7. Make it circle around opp instead of its own orbit
+    8. idfk for now
+    9.
+
+*/
+
+
+#include <Wire.h>
+#include <Zumo32U4.h>
+
+Zumo32U4ButtonA buttonA;
+Zumo32U4Motors motors;
+Zumo32U4ProximitySensors proxSensors;
+
+const int16_t maxSpeed = 400;
+const int16_t cruiseSpeed = 230;
+const int16_t slowSpeed = 140;
+
+int8_t state = 0;
+
+int8_t frontLeft = 0;
+int8_t frontRight = 0;
+int8_t sideLeft = 0;
+int8_t sideRight = 0;
+int8_t baseFL = 0;  // Martwa Strefa bo mi w pokoju nie dziala to gowno
+int8_t baseFR = 0;  // Martwa Strefa bo mi w pokoju nie dziala
+
+bool leftOrRight = 0;  // 0 = prawo | 1 = lewo
+
+void setup() {
+
+  proxSensors.initThreeSensors();
+
+  int16_t levels[10] = { 4, 10, 20, 35, 50, 70, 90, 105, 115, 125 };
+  proxSensors.setBrightnessLevels(levels, 10);
+
+  buttonA.waitForButton();
+  motors.setSpeeds(-200, 200);
+
+  proxSensors.read();
+  baseFL = proxSensors.countsFrontWithLeftLeds();
+  baseFR = proxSensors.countsFrontWithRightLeds();
+}
+
+void loop() {
+
+  proxSensors.read();
+
+  frontLeft = proxSensors.countsFrontWithLeftLeds();
+  frontRight = proxSensors.countsFrontWithRightLeds();
+  sideLeft = proxSensors.countsLeftWithLeftLeds();
+  sideRight = proxSensors.countsRightWithRightLeds();
+
+  switch (state) {
+    case 0:
+      {
+        lookFor();
+      }
+      break;
+    case 1:
+      {
+        slither();
+      }
+      break;
+    case 2:
+      {
+        bite();
+      }
+      break;
+    case 3:
+      {
+      }
+      break;
+  }
+}
+
+// -- skonczone  (chyba)
+void lookFor() {
+
+  unsigned long currentTime = millis();
+  int16_t val = max(frontLeft - baseFL, frontRight - baseFR);
+  static unsigned long timer = 0;
+  const unsigned long interval = 2000;
+  const unsigned long bored = 5000;
+  const unsigned long moveTime[3] = { 600, 1000, 1400 };
+  static int8_t moveId = 0;
+  static int8_t direction = 1;
+  static bool scanActive = false;
+  static bool movingForward = false;
+  static unsigned long moveTimer = 0;
+  static unsigned long scanStart = 0;
+
+  if (val >= 4) {
+    scanActive = false;
+    if (sideLeft > sideRight && sideRight == 0) {
+      leftOrRight = 1;
+    } else if (sideRight > sideLeft && sideLeft == 0) {
+      leftOrRight = 0;
+    }
+    state = 1;
+    return;
+  }
+
+  if (movingForward) {
+    motors.setSpeeds(cruiseSpeed, cruiseSpeed);
+    if (currentTime - moveTimer >= moveTime[moveId]) {
+      movingForward = false;
+      timer = currentTime;
+      scanStart = currentTime;
+      moveId++;
+      if (moveId >= 3) moveId = 0;
+    }
+    return;
+  }
+
+  if (!scanActive) {
+    timer = currentTime;
+    scanStart = currentTime;
+    scanActive = true;
+  }
+
+  unsigned long turnAround = currentTime - timer;
+  unsigned long idfkWhatToCallIT = currentTime - scanStart;
+
+  if (idfkWhatToCallIT >= bored) {
+    movingForward = true;
+    moveTimer = currentTime;
+    return;
+  } else if (turnAround >= interval) {
+    timer = currentTime;
+    direction = -direction;
+  }
+
+  if (direction == 1) {
+    motors.setSpeeds(-slowSpeed, slowSpeed);
+  } else {
+    motors.setSpeeds(slowSpeed, -slowSpeed);
+  }
+}
+
+// -- Robienie Tego (Nie mam pojecia co robie ale chyba jako tako dziala)
+void slither() {
+  unsigned long currentTime = millis();
+  static unsigned long timer = 0;
+  static int16_t turnOffset = 55;       // <---- TO JEST DO KALIBRACJI ( wiecej = mniejsze kolo / mniejszy = wieksze kolo)
+  const unsigned long interval = 2500;  // <---- TO TEZ DO KALIBRACJI  ( czym wieksze tym dluzszej do srodka)
+  const int8_t howFar = 10;             // <----  DO KALIBRACJI        ( czym wieksze tym wiekszy skret do srodka)
+  const int16_t maxOffset = 120;        // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
+  static bool active = false;
+  static unsigned long lostTimer = 0;
+  const unsigned long bored = 500;
+
+  int8_t mySide = leftOrRight ? sideRight : sideLeft;
+  int8_t opSide = leftOrRight ? sideLeft : sideRight;
+
+  if (mySide >= 9) {
+    active = false;
+    state = 2;
+    return;
+  }
+
+  if (opSide >= 5) {
+    leftOrRight = !leftOrRight;
+    active = false;
+    turnOffset = 55;
+    timer = currentTime;
+    return;
+  }
+
+  if (mySide == 0) {
+    if (lostTimer == 0) lostTimer = currentTime;
+    if (currentTime - lostTimer >= bored) {
+      active = false;
+      lostTimer = 0;
+      state = 0;
+      return;
+    }
+  } else {
+    lostTimer = 0;
+  }
+
+  if (!active) {
+    timer = currentTime;
+    turnOffset = 55;
+    active = true;
+  }
+
+  unsigned long closingTime = currentTime - timer;
+
+  if (closingTime >= interval) {
+    if (turnOffset < maxOffset) {
+      turnOffset += howFar;
+    }
+    if (turnOffset > maxSpeed) {
+      turnOffset = maxSpeed;
+    }
+    timer = currentTime;
+  }
+
+  int16_t leftM, rightM;
+
+  if (leftOrRight) {
+    leftM = cruiseSpeed + turnOffset;
+    rightM = cruiseSpeed - turnOffset;
+  } else {
+    leftM = cruiseSpeed - turnOffset;
+    rightM = cruiseSpeed + turnOffset;
+  }
+
+  motors.setSpeeds(leftM, rightM);
+}
+
+void bite() {
+  unsigned long currentTime = millis();
+  static unsigned long timer = 0;
+  static int8_t phase = 0;
+  const unsigned long aimTime = 240;   // <---- Czas do wycelowania   ---- DO KALIBRACJI
+  const unsigned long biteTime = 600;  // <---- Czas do Uderzenia     ---- DO KALIBRACJI
+  const unsigned long backTime = 750;  // <---- Czas do wycofania sie ---- DO KALIBRACJI
+  const int16_t difference = 50;
+
+  if (timer == 0) timer = currentTime;
+
+  unsigned long tsIDFKtimer = currentTime - timer;
+
+  if (leftOrRight) {
+    if (phase == 0) {
+      motors.setSpeeds(cruiseSpeed, -cruiseSpeed);
+      if (tsIDFKtimer >= aimTime) {
+        phase = 1;
+        timer = currentTime;
+      }
+    } else if (phase == 1) {
+      motors.setSpeeds(maxSpeed, cruiseSpeed + difference);
+      if (tsIDFKtimer >= biteTime) {
+        phase = 2;
+        timer = currentTime;
+      }
+    } else if (phase == 2) {
+      motors.setSpeeds(-cruiseSpeed - difference, -cruiseSpeed + difference);
+      if (tsIDFKtimer >= backTime) {
+        phase = 0;
+        timer = 0;
+        leftOrRight = !leftOrRight;
+        state = 1;
+      }
+    }
+  } else {  // to samo ale zamiast w zegar to odwrotnie
+    if (phase == 0) {
+      motors.setSpeeds(-cruiseSpeed, cruiseSpeed);
+      if (tsIDFKtimer >= aimTime) {
+        phase = 1;
+        timer = currentTime;
+      }
+    } else if (phase == 1) {
+      motors.setSpeeds(cruiseSpeed + difference, maxSpeed);
+      if (tsIDFKtimer >= biteTime) {
+        phase = 2;
+        timer = currentTime;
+      }
+    } else if (phase == 2) {
+      motors.setSpeeds(-cruiseSpeed + difference, -cruiseSpeed - difference);
+      if (tsIDFKtimer >= backTime) {
+        phase = 0;
+        timer = 0;
+        state = 1;
+      }
+    }
+  }
+}
