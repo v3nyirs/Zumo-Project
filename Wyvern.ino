@@ -37,8 +37,8 @@ int8_t baseFR = 0;  // Martwa Strefa bo mi w pokoju nie dziala
 bool leftOrRight = 0;  // 0 = prawo | 1 = lewo
 
 const int8_t movDeg[16] = {         // kroki do slizgu   ---- czym wieksze liczby tym wieksze kroki, jak wiecej liczb to plynniej
-    0, 5, 10, 15, 15, 10, 5, 0,
-    0, -5, -10, -15, -15, -10, -5, 0
+    0, 5, 25, 45, 45, 25, 5, 0,
+    0, -10, -50, -90, -90, -50, -10, 0
 };
 
 void setup() {
@@ -161,12 +161,13 @@ void slither() {
   const unsigned long interval = 2500;  // <---- TO TEZ DO KALIBRACJI  ( czym wieksze tym dluzszej do srodka)
   const int8_t howFar = 10;             // <----  DO KALIBRACJI        ( czym wieksze tym wiekszy skret do srodka)
   const int16_t maxOffset = 120;        // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
-  const unsigned long wiggle = 80;            // <---- idk To jest zeby jak waz pelzal ( 16 * 80 = 1.28s // czym wieksze tym dluzsze kroki )
+  const unsigned long wiggle = 30;            // <---- idk To jest zeby jak waz pelzal (czym wieksze tym dluzsze kroki )
   static unsigned long wiggleTimer = 0;
   static bool active = false;
   static unsigned long lostTimer = 0;
   const unsigned long bored = 1200;
   static int8_t stepID = 0;
+  const int8_t wigglePerc = 20;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
 
 
   int8_t mySide = leftOrRight ? sideRight : sideLeft;
@@ -222,7 +223,7 @@ void slither() {
     timer = currentTime;
   }
 
-  int16_t wiggleVal = movDeg[stepID];
+  int16_t wiggleVal = (movDeg[stepID] * turnOffset) / wigglePerc;
   int16_t totalOffset = turnOffset + wiggleVal;
 
   int16_t leftM, rightM;
