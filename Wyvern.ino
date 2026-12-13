@@ -36,9 +36,11 @@ int8_t baseFR = 0;  // Martwa Strefa bo mi w pokoju nie dziala
 
 bool leftOrRight = 0;  // 0 = prawo | 1 = lewo
 
-const int8_t movDeg[16] = {         // kroki do slizgu   ---- czym wieksze liczby tym wieksze kroki, jak wiecej liczb to plynniej
-    0, 5, 25, 45, 45, 25, 5, 0,
-    0, -10, -50, -90, -90, -50, -10, 0
+const int8_t movDeg[32] = {         // kroki do slizgu   ---- czym wieksze liczby tym wieksze kroki, jak wiecej liczb to plynniej
+    0, 3, 6, 9, 12, 15, 18, 21,
+    24, 21, 18, 15, 12, 9, 6, 3,
+    0, -6, -12, -18, -24, -30, -36, -42,
+    -48, -42, -36, -30, -24, -18, -12, -6
 };
 
 void setup() {
@@ -49,7 +51,6 @@ void setup() {
   proxSensors.setBrightnessLevels(levels, 10);
 
   buttonA.waitForButton();
-  motors.setSpeeds(-200, 200);
 
   proxSensors.read();
   baseFL = proxSensors.countsFrontWithLeftLeds();
@@ -154,20 +155,19 @@ void lookFor() {
 
 // -- Robienie Tego (Nie mam pojecia co robie ale chyba jako tako dziala)
 void slither() {
-
   unsigned long currentTime = millis();
   static unsigned long timer = 0;
-  static int16_t turnOffset = 35;       // <---- TO JEST DO KALIBRACJI ( wiecej = mniejsze kolo / mniejszy = wieksze kolo)
-  const unsigned long interval = 2500;  // <---- TO TEZ DO KALIBRACJI  ( czym wieksze tym dluzszej do srodka)
+  static int16_t turnOffset = 75;       // <---- TO JEST DO KALIBRACJI ( wiecej = mniejsze kolo / mniejszy = wieksze kolo)
+  const unsigned long interval = 3000;  // <---- TO TEZ DO KALIBRACJI  ( czym wieksze tym dluzszej do srodka)
   const int8_t howFar = 10;             // <----  DO KALIBRACJI        ( czym wieksze tym wiekszy skret do srodka)
-  const int16_t maxOffset = 120;        // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
-  const unsigned long wiggle = 30;            // <---- idk To jest zeby jak waz pelzal (czym wieksze tym dluzsze kroki )
+  const int16_t maxOffset = 100;        // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
+  const unsigned long wiggle = 40;      // <---- idk To jest zeby jak waz pelzal (czym wieksze tym dluzsze kroki )
   static unsigned long wiggleTimer = 0;
   static bool active = false;
   static unsigned long lostTimer = 0;
-  const unsigned long bored = 1200;
+  const unsigned long bored = 6000;
   static int8_t stepID = 0;
-  const int8_t wigglePerc = 20;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
+  const int8_t wigglePerc = 24;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
 
 
   int8_t mySide = leftOrRight ? sideRight : sideLeft;
@@ -208,7 +208,7 @@ void slither() {
   if(currentTime - wiggleTimer >= wiggle){
     wiggleTimer = currentTime;
     stepID++;
-    if(stepID >= 16) stepID = 0;
+    if(stepID >= 32) stepID = 0;
   }
 
   unsigned long closingTime = currentTime - timer;
@@ -216,6 +216,7 @@ void slither() {
   if (closingTime >= interval) {
     if (turnOffset < maxOffset) {
       turnOffset += howFar;
+      if(turnOffset > maxOffset) turnOffset = maxOffset;
     }
     if (turnOffset > maxSpeed) {
       turnOffset = maxSpeed;
@@ -224,6 +225,16 @@ void slither() {
   }
 
   int16_t wiggleVal = (movDeg[stepID] * turnOffset) / wigglePerc;
+
+  if(wiggleVal > 0){
+    int16_t cap = turnOffset / 2;
+    if(turnOffset > 70) cap = turnOffset / 3;
+    if(turnOffset > 80) cap = turnOffset / 4;
+    if(wiggleVal > cap) wiggleVal = cap;
+  }else{
+    wiggleVal -= 50;
+  }
+
   int16_t totalOffset = turnOffset + wiggleVal;
 
   int16_t leftM, rightM;
