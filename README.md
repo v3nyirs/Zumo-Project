@@ -7,6 +7,7 @@ I have in mind to program it to move like a snake (attack of the robot is "simil
 **Wyvern is 1 of 3 concept for Battle between Zumo32U4 and Zumo32U4 both stock**
 
 ## Dev Logs
+* **13.12** - Added slither mechanic, needs heavy calibrating , run through 2 diff algorithms the "better" one stayed but in 99% will be changed
 * **12.12** - Somewhat good sketch of all 3 Cases, Everything "works" , Extended range of ProxSensors (before 0-6 , now 0-10), few varaibles need calibrating, Make it change spiral direction if opp not in circle
 * **11.12** - Calibrated Spiraling (Mostly Working) , First Concept of Attacking (very rough)
 * **10.12** - Rough Sketch of the Code - 3 Cases ( case 0 = search / case 1 = eclipse / case 2 = attack) , mostly only elapsing worked
