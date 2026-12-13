@@ -9,7 +9,7 @@
     6. Maybe more infrared range so not 0 - 6 but 0 - 10?   ===== I think done??
     7. Make it circle around opp instead of its own orbit
     8. idfk for now
-    9.
+    9. LineSensors??? idk i didnt ask about them
 
 */
 
@@ -31,10 +31,15 @@ int8_t frontLeft = 0;
 int8_t frontRight = 0;
 int8_t sideLeft = 0;
 int8_t sideRight = 0;
-int8_t baseFL = 0;  // Martwa Strefa bo mi w pokoju nie dziala to gowno
+int8_t baseFL = 0;  // Martwa Strefa bo mi w pokoju nie dziala
 int8_t baseFR = 0;  // Martwa Strefa bo mi w pokoju nie dziala
 
 bool leftOrRight = 0;  // 0 = prawo | 1 = lewo
+
+const int8_t movDeg[16] = {         // kroki do slizgu   ---- czym wieksze liczby tym wieksze kroki, jak wiecej liczb to plynniej
+    0, 5, 10, 15, 15, 10, 5, 0,
+    0, -5, -10, -15, -15, -10, -5, 0
+};
 
 void setup() {
 
@@ -149,15 +154,20 @@ void lookFor() {
 
 // -- Robienie Tego (Nie mam pojecia co robie ale chyba jako tako dziala)
 void slither() {
+
   unsigned long currentTime = millis();
   static unsigned long timer = 0;
-  static int16_t turnOffset = 55;       // <---- TO JEST DO KALIBRACJI ( wiecej = mniejsze kolo / mniejszy = wieksze kolo)
+  static int16_t turnOffset = 35;       // <---- TO JEST DO KALIBRACJI ( wiecej = mniejsze kolo / mniejszy = wieksze kolo)
   const unsigned long interval = 2500;  // <---- TO TEZ DO KALIBRACJI  ( czym wieksze tym dluzszej do srodka)
   const int8_t howFar = 10;             // <----  DO KALIBRACJI        ( czym wieksze tym wiekszy skret do srodka)
   const int16_t maxOffset = 120;        // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
+  const unsigned long wiggle = 80;            // <---- idk To jest zeby jak waz pelzal ( 16 * 80 = 1.28s // czym wieksze tym dluzsze kroki )
+  static unsigned long wiggleTimer = 0;
   static bool active = false;
   static unsigned long lostTimer = 0;
-  const unsigned long bored = 500;
+  const unsigned long bored = 1200;
+  static int8_t stepID = 0;
+
 
   int8_t mySide = leftOrRight ? sideRight : sideLeft;
   int8_t opSide = leftOrRight ? sideLeft : sideRight;
@@ -168,14 +178,14 @@ void slither() {
     return;
   }
 
-  if (opSide >= 5) {
+/*  if (opSide >= 5) {
     leftOrRight = !leftOrRight;
     active = false;
     turnOffset = 55;
     timer = currentTime;
     return;
   }
-
+*/
   if (mySide == 0) {
     if (lostTimer == 0) lostTimer = currentTime;
     if (currentTime - lostTimer >= bored) {
@@ -190,8 +200,14 @@ void slither() {
 
   if (!active) {
     timer = currentTime;
-    turnOffset = 55;
+    turnOffset = 35;
     active = true;
+  }
+
+  if(currentTime - wiggleTimer >= wiggle){
+    wiggleTimer = currentTime;
+    stepID++;
+    if(stepID >= 16) stepID = 0;
   }
 
   unsigned long closingTime = currentTime - timer;
@@ -206,14 +222,17 @@ void slither() {
     timer = currentTime;
   }
 
+  int16_t wiggleVal = movDeg[stepID];
+  int16_t totalOffset = turnOffset + wiggleVal;
+
   int16_t leftM, rightM;
 
   if (leftOrRight) {
-    leftM = cruiseSpeed + turnOffset;
-    rightM = cruiseSpeed - turnOffset;
+    leftM = cruiseSpeed + totalOffset;
+    rightM = cruiseSpeed - totalOffset;
   } else {
-    leftM = cruiseSpeed - turnOffset;
-    rightM = cruiseSpeed + turnOffset;
+    leftM = cruiseSpeed - totalOffset;
+    rightM = cruiseSpeed + totalOffset;
   }
 
   motors.setSpeeds(leftM, rightM);
@@ -250,7 +269,6 @@ void bite() {
       if (tsIDFKtimer >= backTime) {
         phase = 0;
         timer = 0;
-        leftOrRight = !leftOrRight;
         state = 1;
       }
     }
