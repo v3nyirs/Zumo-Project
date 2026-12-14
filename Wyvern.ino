@@ -1,12 +1,12 @@
 /*
     ------ TO DO -------
 
-    1. Differ between right and left spirals so it isnt repetitive  ===== Lowk Done
+    1. Differ between right and left spirals so it isnt repetitive      ===== Lowk Done
     2. Add Acelometer for seeing if not in Stalemate
     3, ReCalibrate everything 
     4. idfk i guess make it better
-    5. make it wiggle so not in straight line
-    6. Maybe more infrared range so not 0 - 6 but 0 - 10?   ===== I think done??
+    5. make it wiggle so not in straight line                           ===== in working (calibration)
+    6. Maybe more infrared range so not 0 - 6 but 0 - 10?               ===== I think done??
     7. Make it circle around opp instead of its own orbit
     8. idfk for now
     9. LineSensors??? idk i didnt ask about them
@@ -37,10 +37,10 @@ int8_t baseFR = 0;  // Martwa Strefa bo mi w pokoju nie dziala
 bool leftOrRight = 0;  // 0 = prawo | 1 = lewo
 
 const int8_t movDeg[32] = {         // kroki do slizgu   ---- czym wieksze liczby tym wieksze kroki, jak wiecej liczb to plynniej
-    0, 3, 6, 9, 12, 15, 18, 21,
-    24, 21, 18, 15, 12, 9, 6, 3,
-    0, -6, -12, -18, -24, -30, -36, -42,
-    -48, -42, -36, -30, -24, -18, -12, -6
+    0, 2, 4, 6, 8, 10, 12, 14,
+    16, 14, 12, 10, 8, 6, 4, 2,
+    0, -4, -8, -12, -16, -20, -24, -28,
+    -32, -28, -24, -20, -16, -12, -8, -4
 };
 
 void setup() {
@@ -159,15 +159,15 @@ void slither() {
   static unsigned long timer = 0;
   static int16_t turnOffset = 75;       // <---- TO JEST DO KALIBRACJI ( wiecej = mniejsze kolo / mniejszy = wieksze kolo)
   const unsigned long interval = 3000;  // <---- TO TEZ DO KALIBRACJI  ( czym wieksze tym dluzszej do srodka)
-  const int8_t howFar = 10;             // <----  DO KALIBRACJI        ( czym wieksze tym wiekszy skret do srodka)
-  const int16_t maxOffset = 100;        // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
-  const unsigned long wiggle = 40;      // <---- idk To jest zeby jak waz pelzal (czym wieksze tym dluzsze kroki )
+  const int8_t howFar = 5 ;             // <----  DO KALIBRACJI        ( czym wieksze tym wiekszy skret do srodka)
+  const int16_t maxOffset = 80;         // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
+  const unsigned long wiggle = 35;      // <---- idk To jest zeby jak waz pelzal (czym wieksze tym dluzsze kroki )
   static unsigned long wiggleTimer = 0;
   static bool active = false;
   static unsigned long lostTimer = 0;
   const unsigned long bored = 6000;
   static int8_t stepID = 0;
-  const int8_t wigglePerc = 24;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
+  const int8_t wigglePerc = 30;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
 
 
   int8_t mySide = leftOrRight ? sideRight : sideLeft;
@@ -228,11 +228,11 @@ void slither() {
 
   if(wiggleVal > 0){
     int16_t cap = turnOffset / 2;
-    if(turnOffset > 70) cap = turnOffset / 3;
+    if(turnOffset > 70) cap = turnOffset / 2;
     if(turnOffset > 80) cap = turnOffset / 4;
     if(wiggleVal > cap) wiggleVal = cap;
   }else{
-    wiggleVal -= 50;
+    wiggleVal -= 30;
   }
 
   int16_t totalOffset = turnOffset + wiggleVal;
