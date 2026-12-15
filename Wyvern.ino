@@ -157,17 +157,17 @@ void lookFor() {
 void slither() {
   unsigned long currentTime = millis();
   static unsigned long timer = 0;
-  static int16_t turnOffset = 75;       // <---- TO JEST DO KALIBRACJI ( wiecej = mniejsze kolo / mniejszy = wieksze kolo)
-  const unsigned long interval = 3000;  // <---- TO TEZ DO KALIBRACJI  ( czym wieksze tym dluzszej do srodka)
+  static int16_t turnOffset = 60;       // <---- TO JEST DO KALIBRACJI ( wiecej = mniejsze kolo / mniejszy = wieksze kolo)
+  const unsigned long interval = 3500;  // <---- TO TEZ DO KALIBRACJI  ( czym wieksze tym dluzszej do srodka)
   const int8_t howFar = 5 ;             // <----  DO KALIBRACJI        ( czym wieksze tym wiekszy skret do srodka)
-  const int16_t maxOffset = 80;         // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
-  const unsigned long wiggle = 35;      // <---- idk To jest zeby jak waz pelzal (czym wieksze tym dluzsze kroki )
+  const int16_t maxOffset = 100;        // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
+  const unsigned long wiggle = 35;      // <---- co ile jest slizg (czym wieksze tym dluzsze kroki )
   static unsigned long wiggleTimer = 0;
   static bool active = false;
   static unsigned long lostTimer = 0;
   const unsigned long bored = 6000;
   static int8_t stepID = 0;
-  const int8_t wigglePerc = 30;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
+  const int8_t wigglePerc = 20;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
 
 
   int8_t mySide = leftOrRight ? sideRight : sideLeft;
@@ -201,7 +201,7 @@ void slither() {
 
   if (!active) {
     timer = currentTime;
-    turnOffset = 35;
+    turnOffset = 55;
     active = true;
   }
 
@@ -227,13 +227,27 @@ void slither() {
   int16_t wiggleVal = (movDeg[stepID] * turnOffset) / wigglePerc;
 
   if(wiggleVal > 0){
-    int16_t cap = turnOffset / 2;
-    if(turnOffset > 70) cap = turnOffset / 2;
-    if(turnOffset > 80) cap = turnOffset / 4;
-    if(wiggleVal > cap) wiggleVal = cap;
+    wiggleVal = ((movDeg[stepID] - 6 ) * turnOffset) / wigglePerc;
+    if(turnOffset > maxOffset - 50){ 
+      wiggleVal = ((movDeg[stepID] - 12 ) * turnOffset) / wigglePerc + 15;
+      ledGreen(true);
+    }
+    if(turnOffset > maxOffset - 20){
+      wiggleVal = ((movDeg[stepID] - 14 ) * turnOffset) / wigglePerc + 20;
+      ledRed(true);
+    }
+    if(turnOffset == maxOffset - 10) {
+      wiggleVal = 3;
+      ledYellow(true);
+    }
   }else{
-    wiggleVal -= 30;
+    wiggleVal = ((movDeg[stepID] - 6 ) * turnOffset) / wigglePerc;
+    if(turnOffset == maxOffset - 10) wiggleVal = -3;
+    ledGreen(false);
+    ledRed(false);
+    ledYellow(false);
   }
+  
 
   int16_t totalOffset = turnOffset + wiggleVal;
 
