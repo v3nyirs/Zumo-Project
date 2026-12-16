@@ -11,6 +11,14 @@
     8. idfk for now
     9. LineSensors??? idk i didnt ask about them
 
+
+    ----- CURRENT PROBLEM -----
+    gdy robot jest blisko srodka spirali, jego srodkowy slizg jest ogromny i obraca go prawie o 180 stopni gdzie
+    jego odsrodkowy slizg jest slaby
+
+    ----- SOLUTION -----
+    trzeba zrobic algorytm ktory skraca wiggleVal przy wysokim turnOffset i zwieksza negatywne wiggleVal przy wysokim turnOffset
+    w teorii to powinno zadzialac, wiec wczesniejsza hipoteza ze to sama wina kalibracji jest obalona
 */
 
 
@@ -158,16 +166,20 @@ void lookFor() {
 void slither() {
   unsigned long currentTime = millis();
   static unsigned long timer = 0;
-  static int16_t turnOffset = 60;       // <---- TO JEST DO KALIBRACJI ( wiecej = mniejsze kolo / mniejszy = wieksze kolo)
+  static int16_t turnOffset = 40;       // <---- TO JEST DO KALIBRACJI ( wiecej = mniejsze kolo / mniejszy = wieksze kolo)
   const unsigned long interval = 3500;  // <---- TO TEZ DO KALIBRACJI  ( czym wieksze tym dluzszej do srodka)
   const int8_t howFar = 5 ;             // <----  DO KALIBRACJI        ( czym wieksze tym wiekszy skret do srodka)
-  const int16_t maxOffset = 100;        // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
-  const unsigned long wiggle = 35;      // <---- co ile jest slizg (czym wieksze tym dluzsze kroki )
+  const int16_t maxOffset = 110;        // <---- Maksymalny obwod      ( czym wieksze tym coraz mniejszy)
+  const unsigned long wiggle = 25;      // <---- co ile jest slizg (czym wieksze tym dluzsze kroki )
   static unsigned long wiggleTimer = 0;
   static bool active = false;
   static unsigned long lostTimer = 0;
   const unsigned long bored = 6000;
+<<<<<<< HEAD
   const int8_t wigglePerc = 20;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
+=======
+  const int8_t wigglePerc = 24;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
+>>>>>>> 54c44a1 (Algorithm Redesign and Func seperation)
 
   int8_t mySide = leftOrRight ? sideRight : sideLeft;
   int8_t opSide = leftOrRight ? sideLeft : sideRight;
@@ -177,30 +189,21 @@ void slither() {
     state = 2;
     return;
   }
-
-/*  if (opSide >= 5) {
+/*
+  if (opSide >= 7) {
     leftOrRight = !leftOrRight;
     active = false;
-    turnOffset = 55;
+    turnOffset = 60;
     timer = currentTime;
     return;
   }
 */
-  if (mySide == 0) {
-    if (lostTimer == 0) lostTimer = currentTime;
-    if (currentTime - lostTimer >= bored) {
-      active = false;
-      lostTimer = 0;
-      state = 0;
-      return;
-    }
-  } else {
-    lostTimer = 0;
-  }
+
+  // boredAlgorithm(mySide , lostTimer, currentTime, active, state, bored);
 
   if (!active) {
     timer = currentTime;
-    turnOffset = 55;
+    turnOffset = 60;
     active = true;
   }
 
@@ -231,6 +234,23 @@ void slither() {
   motors.setSpeeds(leftM, rightM);
 }
 
+<<<<<<< HEAD
+=======
+void boredAlgorithm(int8_t mySide , unsigned long lostTimer, unsigned long currentTime, bool active, int8_t state, unsigned long bored){
+  if (mySide == 0) {
+    if (lostTimer == 0) lostTimer = currentTime;
+    if (currentTime - lostTimer >= bored) {
+      active = false;
+      lostTimer = 0;
+      state = 0;
+      return;
+    }
+  } else {
+    lostTimer = 0;
+  }
+}
+
+>>>>>>> 54c44a1 (Algorithm Redesign and Func seperation)
 void closing(unsigned long closingTime, int16_t &turnOffset, int16_t maxOffset, int8_t howFar, unsigned long interval, unsigned long &timer, unsigned long currentTime) {  
  
   if (closingTime >= interval) {
@@ -245,6 +265,7 @@ void closing(unsigned long closingTime, int16_t &turnOffset, int16_t maxOffset, 
   }
 }
 
+<<<<<<< HEAD
 void wiggleAlgorithm(int16_t wigglePerc , int16_t turnOffset , int16_t maxOffset){
 
   int16_t wiggleVal = (movDeg[stepID] * turnOffset) / wigglePerc;
@@ -273,6 +294,15 @@ void wiggleAlgorithm(int16_t wigglePerc , int16_t turnOffset , int16_t maxOffset
     ledRed(false);
     ledYellow(false);
   }
+=======
+int16_t wiggleAlgorithm(int16_t wigglePerc , int16_t &turnOffset , int16_t maxOffset){
+
+  int16_t amplitude = maxOffset - turnOffset;
+  if(amplitude < 20) amplitude = 20;
+
+  int16_t wiggleVal = (movDeg[stepID] * amplitude) / wigglePerc;
+  return wiggleVal;
+>>>>>>> 54c44a1 (Algorithm Redesign and Func seperation)
 }
 
 void bite() {
