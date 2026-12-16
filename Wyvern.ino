@@ -42,6 +42,7 @@ const int8_t movDeg[32] = {         // kroki do slizgu   ---- czym wieksze liczb
     0, -4, -8, -12, -16, -20, -24, -28,
     -32, -28, -24, -20, -16, -12, -8, -4
 };
+int8_t stepID = 0;
 
 void setup() {
 
@@ -166,9 +167,7 @@ void slither() {
   static bool active = false;
   static unsigned long lostTimer = 0;
   const unsigned long bored = 6000;
-  static int8_t stepID = 0;
   const int8_t wigglePerc = 20;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
-
 
   int8_t mySide = leftOrRight ? sideRight : sideLeft;
   int8_t opSide = leftOrRight ? sideLeft : sideRight;
@@ -213,41 +212,9 @@ void slither() {
 
   unsigned long closingTime = currentTime - timer;
 
-  if (closingTime >= interval) {
-    if (turnOffset < maxOffset) {
-      turnOffset += howFar;
-      if(turnOffset > maxOffset) turnOffset = maxOffset;
-    }
-    if (turnOffset > maxSpeed) {
-      turnOffset = maxSpeed;
-    }
-    timer = currentTime;
-  }
+  closing(closingTime , turnOffset , maxOffset , howFar, interval, timer, currentTime);
 
-  int16_t wiggleVal = (movDeg[stepID] * turnOffset) / wigglePerc;
-
-  if(wiggleVal > 0){
-    wiggleVal = ((movDeg[stepID] - 6 ) * turnOffset) / wigglePerc;
-    if(turnOffset > maxOffset - 50){ 
-      wiggleVal = ((movDeg[stepID] - 12 ) * turnOffset) / wigglePerc + 15;
-      ledGreen(true);
-    }
-    if(turnOffset > maxOffset - 20){
-      wiggleVal = ((movDeg[stepID] - 14 ) * turnOffset) / wigglePerc + 20;
-      ledRed(true);
-    }
-    if(turnOffset == maxOffset - 10) {
-      wiggleVal = 3;
-      ledYellow(true);
-    }
-  }else{
-    wiggleVal = ((movDeg[stepID] - 6 ) * turnOffset) / wigglePerc;
-    if(turnOffset == maxOffset - 10) wiggleVal = -3;
-    ledGreen(false);
-    ledRed(false);
-    ledYellow(false);
-  }
-  
+  int16_t wiggleVal = wiggleAlgorithm(wigglePerc , turnOffset, maxOffset);
 
   int16_t totalOffset = turnOffset + wiggleVal;
 
@@ -262,6 +229,50 @@ void slither() {
   }
 
   motors.setSpeeds(leftM, rightM);
+}
+
+void closing(unsigned long closingTime, int16_t &turnOffset, int16_t maxOffset, int8_t howFar, unsigned long interval, unsigned long &timer, unsigned long currentTime) {  
+ 
+  if (closingTime >= interval) {
+    if (turnOffset < maxOffset) {
+      turnOffset += howFar;
+      if (turnOffset > maxOffset) turnOffset = maxOffset;
+    }
+    if (turnOffset > maxSpeed) {
+      turnOffset = maxSpeed;
+    }
+    timer = currentTime;
+  }
+}
+
+void wiggleAlgorithm(int16_t wigglePerc , int16_t turnOffset , int16_t maxOffset){
+
+  int16_t wiggleVal = (movDeg[stepID] * turnOffset) / wigglePerc;
+  
+  if(wiggleVal > 0){
+    wiggleVal = ((movDeg[stepID] - 6 ) * turnOffset) / wigglePerc;
+    if(turnOffset > maxOffset - 50){ 
+      wiggleVal = ((movDeg[stepID] - 12 ) * turnOffset) / wigglePerc + 15;
+      ledGreen(true);
+    }
+    else if(turnOffset > maxOffset - 20){
+      wiggleVal = ((movDeg[stepID] - 14 ) * turnOffset) / wigglePerc + 20;
+      ledRed(true);
+    }
+    else if(turnOffset == maxOffset - 10) {
+      wiggleVal = 5;
+      ledYellow(true);
+    }8
+    else {
+      wiggleVal = 0;
+    }
+  }else{
+    wiggleVal = ((movDeg[stepID] - 6 ) * turnOffset) / wigglePerc;
+    if(turnOffset == maxOffset - 10) wiggleVal = -10;
+    ledGreen(false);
+    ledRed(false);
+    ledYellow(false);
+  }
 }
 
 void bite() {
