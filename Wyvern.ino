@@ -175,11 +175,7 @@ void slither() {
   static bool active = false;
   static unsigned long lostTimer = 0;
   const unsigned long bored = 6000;
-<<<<<<< HEAD
   const int8_t wigglePerc = 20;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
-=======
-  const int8_t wigglePerc = 24;         // <---- TO JEST DO KALIBRACJI ( dzielnik (czym mniejsze tym bardziej agresywny slither))
->>>>>>> 54c44a1 (Algorithm Redesign and Func seperation)
 
   int8_t mySide = leftOrRight ? sideRight : sideLeft;
   int8_t opSide = leftOrRight ? sideLeft : sideRight;
@@ -234,8 +230,6 @@ void slither() {
   motors.setSpeeds(leftM, rightM);
 }
 
-<<<<<<< HEAD
-=======
 void boredAlgorithm(int8_t mySide , unsigned long lostTimer, unsigned long currentTime, bool active, int8_t state, unsigned long bored){
   if (mySide == 0) {
     if (lostTimer == 0) lostTimer = currentTime;
@@ -250,7 +244,6 @@ void boredAlgorithm(int8_t mySide , unsigned long lostTimer, unsigned long curre
   }
 }
 
->>>>>>> 54c44a1 (Algorithm Redesign and Func seperation)
 void closing(unsigned long closingTime, int16_t &turnOffset, int16_t maxOffset, int8_t howFar, unsigned long interval, unsigned long &timer, unsigned long currentTime) {  
  
   if (closingTime >= interval) {
@@ -265,36 +258,6 @@ void closing(unsigned long closingTime, int16_t &turnOffset, int16_t maxOffset, 
   }
 }
 
-<<<<<<< HEAD
-void wiggleAlgorithm(int16_t wigglePerc , int16_t turnOffset , int16_t maxOffset){
-
-  int16_t wiggleVal = (movDeg[stepID] * turnOffset) / wigglePerc;
-  
-  if(wiggleVal > 0){
-    wiggleVal = ((movDeg[stepID] - 6 ) * turnOffset) / wigglePerc;
-    if(turnOffset > maxOffset - 50){ 
-      wiggleVal = ((movDeg[stepID] - 12 ) * turnOffset) / wigglePerc + 15;
-      ledGreen(true);
-    }
-    else if(turnOffset > maxOffset - 20){
-      wiggleVal = ((movDeg[stepID] - 14 ) * turnOffset) / wigglePerc + 20;
-      ledRed(true);
-    }
-    else if(turnOffset == maxOffset - 10) {
-      wiggleVal = 5;
-      ledYellow(true);
-    }8
-    else {
-      wiggleVal = 0;
-    }
-  }else{
-    wiggleVal = ((movDeg[stepID] - 6 ) * turnOffset) / wigglePerc;
-    if(turnOffset == maxOffset - 10) wiggleVal = -10;
-    ledGreen(false);
-    ledRed(false);
-    ledYellow(false);
-  }
-=======
 int16_t wiggleAlgorithm(int16_t wigglePerc , int16_t &turnOffset , int16_t maxOffset){
 
   int16_t amplitude = maxOffset - turnOffset;
@@ -302,7 +265,6 @@ int16_t wiggleAlgorithm(int16_t wigglePerc , int16_t &turnOffset , int16_t maxOf
 
   int16_t wiggleVal = (movDeg[stepID] * amplitude) / wigglePerc;
   return wiggleVal;
->>>>>>> 54c44a1 (Algorithm Redesign and Func seperation)
 }
 
 void bite() {

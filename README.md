@@ -7,6 +7,7 @@ I have in mind to program it to move like a snake (attack of the robot is "simil
 **Wyvern is 1 of 3 concept for Battle between Zumo32U4 and Zumo32U4 both stock**
 
 ## Dev Logs
+* **16.12** - Didnt update it on day and slightly Forgot, i think it was more calibration and something important :P
 * **15.12** - Big day in calibrating movement, got an idea for how the algorithm works in different arrangments and redesign the algorithm for better
 * **14.12** - Slow day , only tweaked calibration in slithering but didnt do much	
 * **13.12** - Added slither mechanic, needs heavy calibrating , run through 2 diff algorithms the "better" one stayed but in 99% will be changed
