@@ -1,4 +1,4 @@
-# Wyvern -- (only 1 of 3 modes for **Zumo32U4**
+# Wyvern -- ( 1 of 3 modes for **Zumo32U4** )
 
 ## Concept
 **Wyvern is basically a concept of a flanker**
